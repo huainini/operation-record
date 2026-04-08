@@ -1,0 +1,1522 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>作业小助手</title>
+  <script src="https://cdn.jsdelivr.net/npm/react@18/umd/react.development.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/react-dom@18/umd/react-dom.development.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.3.0/dist/chart.umd.min.js"></script>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+      background-color: #f5f5f5;
+      color: #333;
+    }
+    
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 20px;
+    }
+    
+    .header {
+      background-color: #45B7D1;
+      color: white;
+      padding: 20px;
+      border-radius: 8px;
+      margin-bottom: 20px;
+    }
+    
+    .header h1 {
+      font-size: 24px;
+      font-weight: bold;
+    }
+    
+    .child-info {
+      font-size: 16px;
+      margin-top: 5px;
+    }
+    
+    .card {
+      background-color: white;
+      border-radius: 8px;
+      padding: 20px;
+      margin-bottom: 20px;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    }
+    
+    .card h2 {
+      font-size: 18px;
+      font-weight: bold;
+      margin-bottom: 15px;
+    }
+    
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 20px;
+      margin-bottom: 20px;
+    }
+    
+    .stat-item {
+      background-color: #f0f8ff;
+      padding: 20px;
+      border-radius: 8px;
+      text-align: center;
+    }
+    
+    .stat-number {
+      font-size: 24px;
+      font-weight: bold;
+      color: #45B7D1;
+    }
+    
+    .stat-label {
+      font-size: 14px;
+      color: #666;
+      margin-top: 5px;
+    }
+    
+    .homework-list {
+      margin-top: 20px;
+    }
+    
+    .homework-date-group {
+      margin-bottom: 20px;
+    }
+    
+    .homework-date-header {
+      background-color: #f0f8ff;
+      padding: 10px;
+      border-radius: 8px;
+      margin-bottom: 10px;
+      font-weight: bold;
+    }
+    
+    .homework-item {
+      background-color: #f9f9f9;
+      padding: 15px;
+      border-radius: 8px;
+      margin-bottom: 10px;
+    }
+    
+    .homework-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+    
+    .subject-tag {
+      padding: 4px 12px;
+      border-radius: 12px;
+      font-size: 12px;
+      font-weight: bold;
+      color: white;
+    }
+    
+    .subject-chinese {
+      background-color: #FF6B6B;
+    }
+    
+    .subject-math {
+      background-color: #4ECDC4;
+    }
+    
+    .subject-english {
+      background-color: #45B7D1;
+    }
+    
+    .homework-content {
+      margin-bottom: 10px;
+    }
+    
+    .homework-attachments {
+      margin: 10px 0;
+    }
+    
+    .attachment-item {
+      display: inline-block;
+      margin-right: 10px;
+      margin-bottom: 10px;
+      position: relative;
+    }
+    
+    .attachment-thumbnail {
+      width: 80px;
+      height: 80px;
+      object-fit: cover;
+      border-radius: 4px;
+      border: 1px solid #ddd;
+    }
+    
+    .attachment-remove {
+      position: absolute;
+      top: -8px;
+      right: -8px;
+      background-color: #FF6B6B;
+      color: white;
+      border: none;
+      border-radius: 50%;
+      width: 20px;
+      height: 20px;
+      font-size: 12px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    
+    .homework-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      color: #999;
+    }
+    
+    .status-completed {
+      color: #4CAF50;
+      font-weight: bold;
+    }
+    
+    .status-pending {
+      color: #FF6B6B;
+      font-weight: bold;
+    }
+    
+    .button {
+      padding: 8px 16px;
+      border: none;
+      border-radius: 4px;
+      font-size: 14px;
+      font-weight: bold;
+      cursor: pointer;
+      transition: background-color 0.3s;
+    }
+    
+    .button-primary {
+      background-color: #45B7D1;
+      color: white;
+    }
+    
+    .button-outline {
+      background-color: white;
+      color: #45B7D1;
+      border: 1px solid #45B7D1;
+    }
+    
+    .form-group {
+      margin-bottom: 15px;
+    }
+    
+    .form-group label {
+      display: block;
+      margin-bottom: 5px;
+      font-weight: bold;
+    }
+    
+    .form-group input,
+    .form-group textarea {
+      width: 100%;
+      padding: 10px;
+      border: 1px solid #ddd;
+      border-radius: 4px;
+      font-size: 14px;
+    }
+    
+    .form-group textarea {
+      resize: vertical;
+      min-height: 100px;
+    }
+    
+    .tab-bar {
+      display: flex;
+      background-color: white;
+      border-bottom: 1px solid #ddd;
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 100;
+    }
+    
+    .tab-item {
+      flex: 1;
+      padding: 15px;
+      text-align: center;
+      cursor: pointer;
+    }
+    
+    .tab-item.active {
+      color: #45B7D1;
+      font-weight: bold;
+    }
+    
+    .chart-container {
+      position: relative;
+      height: 300px;
+      margin: 20px 0;
+    }
+    
+    .modal {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background-color: rgba(0,0,0,0.5);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      z-index: 1000;
+    }
+    
+    .modal-content {
+      background-color: white;
+      border-radius: 8px;
+      padding: 20px;
+      width: 90%;
+      max-width: 500px;
+    }
+    
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+    }
+    
+    .modal-header h3 {
+      font-size: 18px;
+      font-weight: bold;
+    }
+    
+    .modal-close {
+      font-size: 24px;
+      cursor: pointer;
+    }
+    
+    .modal-footer {
+      display: flex;
+      justify-content: flex-end;
+      margin-top: 20px;
+    }
+    
+    .modal-footer button {
+      margin-left: 10px;
+    }
+    
+    .radio-group {
+      display: flex;
+      margin-bottom: 15px;
+    }
+    
+    .radio-item {
+      margin-right: 20px;
+      display: flex;
+      align-items: center;
+    }
+    
+    .radio-item input {
+      margin-right: 5px;
+    }
+    
+    .child-item {
+      margin-bottom: 10px;
+      padding: 10px;
+      background-color: #f9f9f9;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background-color 0.3s;
+    }
+    
+    .child-item:hover {
+      background-color: #f0f8ff;
+    }
+    
+    .child-item.active {
+      background-color: #e0f0ff;
+      border: 1px solid #45B7D1;
+    }
+    
+    .hidden {
+      display: none;
+    }
+    
+    .camera-container {
+      position: relative;
+      margin: 20px 0;
+    }
+    
+    .camera-preview {
+      width: 100%;
+      max-height: 300px;
+      object-fit: cover;
+      border-radius: 8px;
+      border: 1px solid #ddd;
+    }
+    
+    .camera-controls {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      margin-top: 10px;
+    }
+    
+    .empty-state {
+      text-align: center;
+      color: #999;
+      padding: 40px 0;
+    }
+    
+    @media (max-width: 768px) {
+      .container {
+        padding: 10px;
+      }
+      
+      .stats-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+  
+  <!-- 隐藏的文件输入 -->
+  <input type="file" id="file-input" class="hidden" accept="image/*,video/*" multiple />
+  <input type="file" id="completion-file-input" class="hidden" accept="image/*,video/*" multiple />
+  
+  <script>
+    // 从localStorage读取数据
+    const getLocalStorageData = (key, defaultValue) => {
+      try {
+        const item = localStorage.getItem(key);
+        return item ? JSON.parse(item) : defaultValue;
+      } catch (error) {
+        console.error('Error reading from localStorage:', error);
+        return defaultValue;
+      }
+    };
+    
+    // 保存数据到localStorage
+    const saveLocalStorageData = (key, data) => {
+      try {
+        localStorage.setItem(key, JSON.stringify(data));
+      } catch (error) {
+        console.error('Error saving to localStorage:', error);
+      }
+    };
+    
+    // 移除默认的模拟孩子数据，使用空数组
+    const mockChildren = [];
+    
+    // 生成不同日期的作业数据
+    const today = new Date();
+    const yesterday = new Date(today);
+    yesterday.setDate(yesterday.getDate() - 1);
+    const twoDaysAgo = new Date(today);
+    twoDaysAgo.setDate(twoDaysAgo.getDate() - 2);
+    
+    const mockHomework = [];
+    
+    // 主应用组件
+    function App() {
+      // 从localStorage初始化状态
+      const [activeTab, setActiveTab] = React.useState('home');
+      const [children, setChildren] = React.useState(() => getLocalStorageData('homework-children', mockChildren));
+      const [currentChild, setCurrentChild] = React.useState(() => {
+        const savedChild = getLocalStorageData('homework-current-child', null);
+        return savedChild || (children.length > 0 ? children[0] : null);
+      });
+      const [showAddModal, setShowAddModal] = React.useState(false);
+      const [showAddChildModal, setShowAddChildModal] = React.useState(false);
+      const [showCameraModal, setShowCameraModal] = React.useState(false);
+      const [homework, setHomework] = React.useState(() => getLocalStorageData('homework-data', mockHomework));
+      const [newHomework, setNewHomework] = React.useState({
+        subject: '语文',
+        type: '试卷',
+        content: '',
+        attachments: []
+      });
+      const [newChild, setNewChild] = React.useState({
+        name: '',
+        grade: ''
+      });
+      const [stream, setStream] = React.useState(null);
+      const [capturedImage, setCapturedImage] = React.useState(null);
+      const [showCompletionUploadModal, setShowCompletionUploadModal] = React.useState(false);
+      const [currentHomeworkId, setCurrentHomeworkId] = React.useState(null);
+      const [completionAttachments, setCompletionAttachments] = React.useState([]);
+      const [completionStream, setCompletionStream] = React.useState(null);
+      const [completionCapturedImage, setCompletionCapturedImage] = React.useState(null);
+      
+      // 监听children变化，保存到localStorage
+      React.useEffect(() => {
+        saveLocalStorageData('homework-children', children);
+      }, [children]);
+      
+      // 监听currentChild变化，保存到localStorage
+      React.useEffect(() => {
+        saveLocalStorageData('homework-current-child', currentChild);
+      }, [currentChild]);
+      
+      // 监听homework变化，保存到localStorage
+      React.useEffect(() => {
+        saveLocalStorageData('homework-data', homework);
+      }, [homework]);
+      
+      // 清理摄像头流
+      React.useEffect(() => {
+        return () => {
+          if (stream) {
+            stream.getTracks().forEach(track => track.stop());
+          }
+        };
+      }, [stream]);
+      
+      // 过滤当前孩子的作业
+      const childHomework = currentChild ? homework.filter(item => item.childId === currentChild.id) : [];
+      
+      // 按日期分组作业
+      const groupedHomework = childHomework.reduce((groups, item) => {
+        const date = new Date(item.createTime).toLocaleDateString('zh-CN');
+        if (!groups[date]) {
+          groups[date] = [];
+        }
+        groups[date].push(item);
+        return groups;
+      }, {});
+      
+      // 按日期排序（最新的日期在前）
+      const sortedDates = Object.keys(groupedHomework).sort((a, b) => {
+        return new Date(b) - new Date(a);
+      });
+      
+      // 计算作业统计
+      const pendingCount = childHomework.filter(item => item.status === 'pending').length;
+      const completedCount = childHomework.filter(item => item.status === 'completed').length;
+      
+      // 从相册选择文件
+      const handleChooseFromAlbum = () => {
+        const fileInput = document.getElementById('file-input');
+        fileInput.onchange = (e) => {
+          const files = e.target.files;
+          if (files && files.length > 0) {
+            const newAttachments = [...newHomework.attachments];
+            for (let i = 0; i < files.length; i++) {
+              const file = files[i];
+              const reader = new FileReader();
+              reader.onload = (event) => {
+                const attachment = {
+                  id: Date.now() + i,
+                  name: file.name,
+                  type: file.type,
+                  size: file.size,
+                  url: event.target.result
+                };
+                newAttachments.push(attachment);
+                if (i === files.length - 1) {
+                  setNewHomework({ ...newHomework, attachments: newAttachments });
+                }
+              };
+              reader.readAsDataURL(file);
+            }
+          }
+        };
+        fileInput.click();
+      };
+      
+      // 打开摄像头
+      const handleOpenCamera = () => {
+        navigator.mediaDevices.getUserMedia({ video: true })
+          .then(s => {
+            setStream(s);
+            setShowCameraModal(true);
+          })
+          .catch(err => {
+            console.error('Error accessing camera:', err);
+            alert('无法访问摄像头，请检查权限设置');
+          });
+      };
+      
+      // 拍照
+      const handleCapturePhoto = () => {
+        const video = document.getElementById('camera-preview');
+        if (video) {
+          const canvas = document.createElement('canvas');
+          canvas.width = video.videoWidth;
+          canvas.height = video.videoHeight;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+          const imageUrl = canvas.toDataURL('image/jpeg');
+          setCapturedImage(imageUrl);
+        }
+      };
+      
+      // 保存拍摄的照片
+      const handleSavePhoto = () => {
+        if (capturedImage) {
+          const attachment = {
+            id: Date.now(),
+            name: `photo_${Date.now()}.jpg`,
+            type: 'image/jpeg',
+            size: 0,
+            url: capturedImage
+          };
+          const newAttachments = [...newHomework.attachments, attachment];
+          setNewHomework({ ...newHomework, attachments: newAttachments });
+          setShowCameraModal(false);
+          setCapturedImage(null);
+          if (stream) {
+            stream.getTracks().forEach(track => track.stop());
+            setStream(null);
+          }
+        }
+      };
+      
+      // 取消拍照
+      const handleCancelCamera = () => {
+        setShowCameraModal(false);
+        setCapturedImage(null);
+        if (stream) {
+          stream.getTracks().forEach(track => track.stop());
+          setStream(null);
+        }
+      };
+      
+      // 移除附件
+      const handleRemoveAttachment = (id) => {
+        const newAttachments = newHomework.attachments.filter(att => att.id !== id);
+        setNewHomework({ ...newHomework, attachments: newAttachments });
+      };
+      
+      // 添加作业
+      const handleAddHomework = () => {
+        // 修改条件，允许只上传图片而不填写作业内容
+        if (newHomework.content || newHomework.attachments.length > 0) {
+          const newItem = {
+            id: homework.length + 1,
+            childId: currentChild.id,
+            subject: newHomework.subject,
+            type: newHomework.type,
+            content: newHomework.content,
+            status: 'pending',
+            createTime: new Date().toISOString(),
+            dueTime: new Date().toISOString(),
+            attachments: newHomework.attachments
+          };
+          setHomework([...homework, newItem]);
+          setNewHomework({ subject: '语文', type: '试卷', content: '', attachments: [] });
+          setShowAddModal(false);
+        } else {
+          // 提示用户至少需要填写作业内容或上传附件
+          alert('请至少填写作业内容或上传附件');
+        }
+      };
+      
+      // 添加孩子
+      const handleAddChild = () => {
+        if (newChild.name && newChild.grade) {
+          const newChildItem = {
+            id: children.length + 1,
+            name: newChild.name,
+            grade: newChild.grade
+          };
+          const updatedChildren = [...children, newChildItem];
+          setChildren(updatedChildren);
+          setCurrentChild(newChildItem);
+          setNewChild({ name: '', grade: '' });
+          setShowAddChildModal(false);
+        }
+      };
+      
+      // 切换作业状态
+      const toggleHomeworkStatus = (id) => {
+        const homeworkItem = homework.find(item => item.id === id);
+        if (homeworkItem && homeworkItem.status === 'pending') {
+          // 如果是未完成状态，打开上传模态框
+          setCurrentHomeworkId(id);
+          setCompletionAttachments([]);
+          setShowCompletionUploadModal(true);
+        } else {
+          // 如果是已完成状态，直接切换回未完成
+          setHomework(homework.map(item => 
+            item.id === id 
+              ? { ...item, status: 'pending', completionAttachments: [] }
+              : item
+          ));
+        }
+      };
+      
+      // 处理完成作业时的附件上传
+      const handleCompletionFileUpload = () => {
+        const fileInput = document.getElementById('completion-file-input');
+        fileInput.onchange = (e) => {
+          const files = e.target.files;
+          if (files && files.length > 0) {
+            const newAttachments = [...completionAttachments];
+            for (let i = 0; i < files.length; i++) {
+              const file = files[i];
+              const reader = new FileReader();
+              reader.onload = (event) => {
+                const attachment = {
+                  id: Date.now() + i,
+                  name: file.name,
+                  type: file.type,
+                  size: file.size,
+                  url: event.target.result
+                };
+                newAttachments.push(attachment);
+                if (i === files.length - 1) {
+                  setCompletionAttachments(newAttachments);
+                }
+              };
+              reader.readAsDataURL(file);
+            }
+          }
+        };
+        fileInput.click();
+      };
+      
+      // 打开完成作业时的摄像头
+      const handleCompletionOpenCamera = () => {
+        navigator.mediaDevices.getUserMedia({ video: true })
+          .then(s => {
+            setCompletionStream(s);
+            setCompletionCapturedImage(null);
+          })
+          .catch(err => {
+            console.error('Error accessing camera:', err);
+            alert('无法访问摄像头，请检查权限设置');
+          });
+      };
+      
+      // 拍摄完成作业时的照片
+      const handleCompletionCapturePhoto = () => {
+        const video = document.getElementById('completion-camera-preview');
+        if (video) {
+          const canvas = document.createElement('canvas');
+          canvas.width = video.videoWidth;
+          canvas.height = video.videoHeight;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+          const imageUrl = canvas.toDataURL('image/jpeg');
+          setCompletionCapturedImage(imageUrl);
+        }
+      };
+      
+      // 保存完成作业时的照片
+      const handleCompletionSavePhoto = () => {
+        if (completionCapturedImage) {
+          const attachment = {
+            id: Date.now(),
+            name: `completion_photo_${Date.now()}.jpg`,
+            type: 'image/jpeg',
+            size: 0,
+            url: completionCapturedImage
+          };
+          const newAttachments = [...completionAttachments, attachment];
+          setCompletionAttachments(newAttachments);
+          setCompletionCapturedImage(null);
+          if (completionStream) {
+            completionStream.getTracks().forEach(track => track.stop());
+            setCompletionStream(null);
+          }
+        }
+      };
+      
+      // 取消完成作业时的拍照
+      const handleCompletionCancelCamera = () => {
+        setCompletionCapturedImage(null);
+        if (completionStream) {
+          completionStream.getTracks().forEach(track => track.stop());
+          setCompletionStream(null);
+        }
+      };
+      
+      // 移除完成作业时的附件
+      const handleCompletionRemoveAttachment = (id) => {
+        const newAttachments = completionAttachments.filter(att => att.id !== id);
+        setCompletionAttachments(newAttachments);
+      };
+      
+      // 确认完成作业
+      const handleConfirmCompletion = () => {
+        setHomework(homework.map(item => 
+          item.id === currentHomeworkId 
+            ? { ...item, status: 'completed', completionAttachments: completionAttachments }
+            : item
+        ));
+        setShowCompletionUploadModal(false);
+        setCompletionAttachments([]);
+        setCurrentHomeworkId(null);
+      };
+      
+      // 取消完成作业
+      const handleCancelCompletion = () => {
+        setShowCompletionUploadModal(false);
+        setCompletionAttachments([]);
+        setCurrentHomeworkId(null);
+        setCompletionCapturedImage(null);
+        if (completionStream) {
+          completionStream.getTracks().forEach(track => track.stop());
+          setCompletionStream(null);
+        }
+      };
+      
+      // 渲染首页
+      const renderHome = () => {
+        if (!currentChild) {
+          return React.createElement('div', null,
+            React.createElement('div', { className: 'header' },
+              React.createElement('h1', null, '作业小助手')
+            ),
+            React.createElement('div', { className: 'card' },
+              React.createElement('div', { className: 'empty-state' },
+                React.createElement('h2', null, '请先添加孩子信息'),
+                React.createElement('p', null, '点击下方设置按钮，添加孩子信息后开始使用'),
+                React.createElement('button', {
+                  className: 'button button-primary',
+                  onClick: () => setActiveTab('settings')
+                }, '去添加孩子')
+              )
+            )
+          );
+        }
+        
+        return React.createElement('div', null,
+          React.createElement('div', { className: 'header' },
+            React.createElement('h1', null, '作业小助手'),
+            React.createElement('div', { className: 'child-info' }, `${currentChild.name} - ${currentChild.grade}`)
+          ),
+          React.createElement('div', { className: 'card' },
+            React.createElement('h2', null, '今日作业'),
+            React.createElement('div', { className: 'stats-grid' },
+              React.createElement('div', { className: 'stat-item' },
+                React.createElement('div', { className: 'stat-number' }, childHomework.length),
+                React.createElement('div', { className: 'stat-label' }, '总作业')
+              ),
+              React.createElement('div', { className: 'stat-item' },
+                React.createElement('div', { className: 'stat-number', style: { color: '#FF6B6B' } }, pendingCount),
+                React.createElement('div', { className: 'stat-label' }, '未完成')
+              ),
+              React.createElement('div', { className: 'stat-item' },
+                React.createElement('div', { className: 'stat-number', style: { color: '#4CAF50' } }, completedCount),
+                React.createElement('div', { className: 'stat-label' }, '已完成')
+              )
+            )
+          ),
+          React.createElement('div', { className: 'card' },
+            React.createElement('h2', null, '作业详情'),
+            React.createElement('div', { className: 'homework-list' },
+              sortedDates.length === 0 ? (
+                React.createElement('div', { style: { textAlign: 'center', color: '#999', padding: '20px 0' } },
+                  '暂无作业记录'
+                )
+              ) : (
+                sortedDates.map(date => (
+                  React.createElement('div', { key: date, className: 'homework-date-group' },
+                    React.createElement('div', { className: 'homework-date-header' }, date),
+                    groupedHomework[date].map(item => (
+                      React.createElement('div', { key: item.id, className: 'homework-item' },
+                        React.createElement('div', { className: 'homework-header' },
+                          React.createElement('div', { className: `subject-tag subject-${item.subject === '语文' ? 'chinese' : item.subject === '数学' ? 'math' : 'english'}` },
+                            item.subject
+                          ),
+                          React.createElement('div', null, item.type)
+                        ),
+                        React.createElement('div', { className: 'homework-content' }, item.content),
+                        item.attachments && item.attachments.length > 0 && (
+                          React.createElement('div', { className: 'homework-attachments' },
+                            React.createElement('div', { style: { fontSize: '12px', color: '#666', marginBottom: '5px' } }, '作业附件：'),
+                            item.attachments.map(att => (
+                              React.createElement('div', { key: att.id, className: 'attachment-item' },
+                                React.createElement('img', {
+                                  src: att.url,
+                                  className: 'attachment-thumbnail',
+                                  alt: att.name
+                                })
+                              )
+                            ))
+                          )
+                        ),
+                        item.completionAttachments && item.completionAttachments.length > 0 && (
+                          React.createElement('div', { className: 'homework-attachments' },
+                            React.createElement('div', { style: { fontSize: '12px', color: '#4CAF50', marginBottom: '5px', fontWeight: 'bold' } }, '完成附件：'),
+                            item.completionAttachments.map(att => (
+                              React.createElement('div', { key: att.id, className: 'attachment-item' },
+                                React.createElement('img', {
+                                  src: att.url,
+                                  className: 'attachment-thumbnail',
+                                  alt: att.name,
+                                  style: { border: '2px solid #4CAF50' }
+                                })
+                              )
+                            ))
+                          )
+                        ),
+                        React.createElement('div', { className: 'homework-footer' },
+                          React.createElement('div', null, new Date(item.createTime).toLocaleString()),
+                          React.createElement('button', {
+                            className: `button ${item.status === 'completed' ? 'button-outline' : 'button-primary'}`,
+                            onClick: () => toggleHomeworkStatus(item.id)
+                          },
+                            item.status === 'completed' ? '标记为未完成' : '标记为已完成'
+                          )
+                        )
+                      )
+                    ))
+                  )
+                ))
+              )
+            )
+          )
+        );
+      };
+      
+      // 渲染作业页面
+      const renderHomework = () => {
+        if (!currentChild) {
+          return React.createElement('div', null,
+            React.createElement('div', { className: 'header' },
+              React.createElement('h1', null, '作业管理')
+            ),
+            React.createElement('div', { className: 'card' },
+              React.createElement('div', { className: 'empty-state' },
+                React.createElement('h2', null, '请先添加孩子信息'),
+                React.createElement('p', null, '点击下方设置按钮，添加孩子信息后开始使用'),
+                React.createElement('button', {
+                  className: 'button button-primary',
+                  onClick: () => setActiveTab('settings')
+                }, '去添加孩子')
+              )
+            )
+          );
+        }
+        
+        return React.createElement('div', null,
+          React.createElement('div', { className: 'header' },
+            React.createElement('h1', null, '作业管理'),
+            React.createElement('button', {
+              className: 'button button-primary',
+              onClick: () => setShowAddModal(true)
+            }, '添加作业')
+          ),
+          React.createElement('div', { className: 'card' },
+            React.createElement('h2', null, '作业列表'),
+            React.createElement('div', { className: 'homework-list' },
+              sortedDates.length === 0 ? (
+                React.createElement('div', { style: { textAlign: 'center', color: '#999', padding: '20px 0' } },
+                  '暂无作业记录'
+                )
+              ) : (
+                sortedDates.map(date => (
+                  React.createElement('div', { key: date, className: 'homework-date-group' },
+                    React.createElement('div', { className: 'homework-date-header' }, date),
+                    groupedHomework[date].map(item => (
+                      React.createElement('div', { key: item.id, className: 'homework-item' },
+                        React.createElement('div', { className: 'homework-header' },
+                          React.createElement('div', { className: `subject-tag subject-${item.subject === '语文' ? 'chinese' : item.subject === '数学' ? 'math' : 'english'}` },
+                            item.subject
+                          ),
+                          React.createElement('div', null, item.type)
+                        ),
+                        React.createElement('div', { className: 'homework-content' }, item.content),
+                        item.attachments && item.attachments.length > 0 && (
+                          React.createElement('div', { className: 'homework-attachments' },
+                            React.createElement('div', { style: { fontSize: '12px', color: '#666', marginBottom: '5px' } }, '作业附件：'),
+                            item.attachments.map(att => (
+                              React.createElement('div', { key: att.id, className: 'attachment-item' },
+                                React.createElement('img', {
+                                  src: att.url,
+                                  className: 'attachment-thumbnail',
+                                  alt: att.name
+                                })
+                              )
+                            ))
+                          )
+                        ),
+                        item.completionAttachments && item.completionAttachments.length > 0 && (
+                          React.createElement('div', { className: 'homework-attachments' },
+                            React.createElement('div', { style: { fontSize: '12px', color: '#4CAF50', marginBottom: '5px', fontWeight: 'bold' } }, '完成附件：'),
+                            item.completionAttachments.map(att => (
+                              React.createElement('div', { key: att.id, className: 'attachment-item' },
+                                React.createElement('img', {
+                                  src: att.url,
+                                  className: 'attachment-thumbnail',
+                                  alt: att.name,
+                                  style: { border: '2px solid #4CAF50' }
+                                })
+                              )
+                            ))
+                          )
+                        ),
+                        React.createElement('div', { className: 'homework-footer' },
+                          React.createElement('div', null, new Date(item.createTime).toLocaleString()),
+                          React.createElement('button', {
+                            className: `button ${item.status === 'completed' ? 'button-outline' : 'button-primary'}`,
+                            onClick: () => toggleHomeworkStatus(item.id)
+                          },
+                            item.status === 'completed' ? '标记为未完成' : '标记为已完成'
+                          )
+                        )
+                      )
+                    ))
+                  )
+                ))
+              )
+            )
+          )
+        );
+      };
+      
+      // 渲染统计页面
+      const renderStats = () => {
+        if (!currentChild) {
+          return React.createElement('div', null,
+            React.createElement('div', { className: 'header' },
+              React.createElement('h1', null, '作业统计')
+            ),
+            React.createElement('div', { className: 'card' },
+              React.createElement('div', { className: 'empty-state' },
+                React.createElement('h2', null, '请先添加孩子信息'),
+                React.createElement('p', null, '点击下方设置按钮，添加孩子信息后开始使用'),
+                React.createElement('button', {
+                  className: 'button button-primary',
+                  onClick: () => setActiveTab('settings')
+                }, '去添加孩子')
+              )
+            )
+          );
+        }
+        
+        // 计算完成率
+        const total = childHomework.length;
+        const completionRate = total > 0 ? Math.round((completedCount / total) * 100) : 0;
+        
+        // 按科目统计
+        const subjectStats = {
+          语文: {
+            total: childHomework.filter(item => item.subject === '语文').length,
+            completed: childHomework.filter(item => item.subject === '语文' && item.status === 'completed').length
+          },
+          数学: {
+            total: childHomework.filter(item => item.subject === '数学').length,
+            completed: childHomework.filter(item => item.subject === '数学' && item.status === 'completed').length
+          },
+          英语: {
+            total: childHomework.filter(item => item.subject === '英语').length,
+            completed: childHomework.filter(item => item.subject === '英语' && item.status === 'completed').length
+          }
+        };
+        
+        return React.createElement('div', null,
+          React.createElement('div', { className: 'header' },
+            React.createElement('h1', null, '作业统计')
+          ),
+          React.createElement('div', { className: 'card' },
+            React.createElement('h2', null, '完成率统计'),
+            React.createElement('div', { style: { textAlign: 'center', margin: '20px 0' } },
+              React.createElement('div', { style: { fontSize: '48px', fontWeight: 'bold', color: '#45B7D1' } },
+                `${completionRate}%`
+              ),
+              React.createElement('div', { style: { fontSize: '16px', color: '#666' } },
+                '作业完成率'
+              )
+            ),
+            React.createElement('div', { className: 'chart-container' },
+              React.createElement('canvas', { id: 'completionChart' })
+            )
+          ),
+          React.createElement('div', { className: 'card' },
+            React.createElement('h2', null, '科目完成情况'),
+            React.createElement('div', { className: 'chart-container' },
+              React.createElement('canvas', { id: 'subjectChart' })
+            )
+          ),
+          React.createElement('div', { className: 'card' },
+            React.createElement('h2', null, '详细统计'),
+            Object.entries(subjectStats).map(([subject, stats]) => (
+              React.createElement('div', { key: subject, style: { marginBottom: '15px', padding: '10px', backgroundColor: '#f9f9f9', borderRadius: '8px' } },
+                React.createElement('div', { style: { fontWeight: 'bold', marginBottom: '5px' } }, subject),
+                React.createElement('div', { style: { display: 'flex', gap: '20px' } },
+                  React.createElement('div', null, `已完成: `, React.createElement('span', { style: { color: '#4CAF50' } }, stats.completed)),
+                  React.createElement('div', null, `未完成: `, React.createElement('span', { style: { color: '#FF6B6B' } }, stats.total - stats.completed)),
+                  React.createElement('div', null, `总计: ${stats.total}`)
+                )
+              )
+            ))
+          )
+        );
+      };
+      
+      // 渲染设置页面
+      const renderSettings = () => {
+        return React.createElement('div', null,
+          React.createElement('div', { className: 'header' },
+            React.createElement('h1', null, '设置')
+          ),
+          React.createElement('div', { className: 'card' },
+            React.createElement('h2', null, '孩子管理'),
+            children.length === 0 ? (
+              React.createElement('div', { className: 'empty-state' },
+                React.createElement('h3', null, '还没有添加孩子'),
+                React.createElement('p', null, '点击下方按钮添加孩子信息'),
+                React.createElement('button', { 
+                  className: 'button button-primary', 
+                  onClick: () => setShowAddChildModal(true)
+                },
+                  '添加孩子'
+                )
+              )
+            ) : (
+              React.createElement('div', null,
+                children.map(child => (
+                  React.createElement('div', {
+                    key: child.id, 
+                    className: `child-item ${currentChild && currentChild.id === child.id ? 'active' : ''}`,
+                    onClick: () => setCurrentChild(child)
+                  },
+                    React.createElement('div', { style: { fontWeight: 'bold' } }, child.name),
+                    React.createElement('div', { style: { fontSize: '14px', color: '#666' } }, child.grade)
+                  )
+                )),
+                React.createElement('button', { 
+                  className: 'button button-primary', 
+                  style: { marginTop: '10px' },
+                  onClick: () => setShowAddChildModal(true)
+                },
+                  '添加孩子'
+                )
+              )
+            )
+          ),
+          React.createElement('div', { className: 'card' },
+            React.createElement('h2', null, '应用设置'),
+            React.createElement('div', { style: { marginBottom: '10px', padding: '10px', backgroundColor: '#f9f9f9', borderRadius: '8px' } },
+              React.createElement('div', { style: { fontWeight: 'bold' } }, '数据导出'),
+              React.createElement('div', { style: { fontSize: '14px', color: '#666' } }, '将作业数据导出为Excel')
+            ),
+            React.createElement('div', { style: { marginBottom: '10px', padding: '10px', backgroundColor: '#f9f9f9', borderRadius: '8px' } },
+              React.createElement('div', { style: { fontWeight: 'bold' } }, '关于应用'),
+              React.createElement('div', { style: { fontSize: '14px', color: '#666' } }, '版本 1.0.0')
+            )
+          )
+        );
+      };
+      
+      // 渲染添加作业模态框
+      const renderAddModal = () => {
+        return React.createElement('div', { className: 'modal' },
+          React.createElement('div', { className: 'modal-content' },
+            React.createElement('div', { className: 'modal-header' },
+              React.createElement('h3', null, '添加作业'),
+              React.createElement('div', { className: 'modal-close', onClick: () => setShowAddModal(false) }, '×')
+            ),
+            React.createElement('div', { className: 'form-group' },
+              React.createElement('label', null, '科目'),
+              React.createElement('div', { className: 'radio-group' },
+                React.createElement('div', { className: 'radio-item' },
+                  React.createElement('input', {
+                    type: 'radio',
+                    name: 'subject',
+                    value: '语文',
+                    checked: newHomework.subject === '语文',
+                    onChange: (e) => setNewHomework({ ...newHomework, subject: e.target.value })
+                  }),
+                  React.createElement('label', null, '语文')
+                ),
+                React.createElement('div', { className: 'radio-item' },
+                  React.createElement('input', {
+                    type: 'radio',
+                    name: 'subject',
+                    value: '数学',
+                    checked: newHomework.subject === '数学',
+                    onChange: (e) => setNewHomework({ ...newHomework, subject: e.target.value })
+                  }),
+                  React.createElement('label', null, '数学')
+                ),
+                React.createElement('div', { className: 'radio-item' },
+                  React.createElement('input', {
+                    type: 'radio',
+                    name: 'subject',
+                    value: '英语',
+                    checked: newHomework.subject === '英语',
+                    onChange: (e) => setNewHomework({ ...newHomework, subject: e.target.value })
+                  }),
+                  React.createElement('label', null, '英语')
+                )
+              )
+            ),
+            React.createElement('div', { className: 'form-group' },
+              React.createElement('label', null, '作业类型'),
+              React.createElement('div', { className: 'radio-group' },
+                React.createElement('div', { className: 'radio-item' },
+                  React.createElement('input', {
+                    type: 'radio',
+                    name: 'type',
+                    value: '试卷',
+                    checked: newHomework.type === '试卷',
+                    onChange: (e) => setNewHomework({ ...newHomework, type: e.target.value })
+                  }),
+                  React.createElement('label', null, '试卷')
+                ),
+                React.createElement('div', { className: 'radio-item' },
+                  React.createElement('input', {
+                    type: 'radio',
+                    name: 'type',
+                    value: '打卡',
+                    checked: newHomework.type === '打卡',
+                    onChange: (e) => setNewHomework({ ...newHomework, type: e.target.value })
+                  }),
+                  React.createElement('label', null, '打卡')
+                )
+              )
+            ),
+            React.createElement('div', { className: 'form-group' },
+              React.createElement('label', null, '作业内容'),
+              React.createElement('textarea', {
+                value: newHomework.content,
+                onChange: (e) => setNewHomework({ ...newHomework, content: e.target.value }),
+                placeholder: '请输入作业内容（可选，如果只上传图片可以不填写）'
+              })
+            ),
+            React.createElement('div', { className: 'form-group' },
+              React.createElement('label', null, '附件'),
+              React.createElement('div', { style: { display: 'flex', gap: '10px', marginBottom: '10px' } },
+                React.createElement('button', { 
+                  className: 'button button-outline',
+                  onClick: handleChooseFromAlbum
+                }, '从相册选择'),
+                React.createElement('button', { 
+                  className: 'button button-outline',
+                  onClick: handleOpenCamera
+                }, '拍照/录像')
+              ),
+              newHomework.attachments && newHomework.attachments.length > 0 && (
+                React.createElement('div', { className: 'homework-attachments' },
+                  newHomework.attachments.map(att => (
+                    React.createElement('div', { key: att.id, className: 'attachment-item' },
+                      React.createElement('img', {
+                        src: att.url,
+                        className: 'attachment-thumbnail',
+                        alt: att.name
+                      }),
+                      React.createElement('button', {
+                        className: 'attachment-remove',
+                        onClick: () => handleRemoveAttachment(att.id)
+                      }, '×')
+                    )
+                  ))
+                )
+              )
+            ),
+            React.createElement('div', { className: 'modal-footer' },
+              React.createElement('button', { className: 'button button-outline', onClick: () => setShowAddModal(false) }, '取消'),
+              React.createElement('button', { className: 'button button-primary', onClick: handleAddHomework }, '保存')
+            )
+          )
+        );
+      };
+      
+      // 渲染添加孩子模态框
+      const renderAddChildModal = () => {
+        return React.createElement('div', { className: 'modal' },
+          React.createElement('div', { className: 'modal-content' },
+            React.createElement('div', { className: 'modal-header' },
+              React.createElement('h3', null, '添加孩子'),
+              React.createElement('div', { className: 'modal-close', onClick: () => setShowAddChildModal(false) }, '×')
+            ),
+            React.createElement('div', { className: 'form-group' },
+              React.createElement('label', null, '姓名'),
+              React.createElement('input', {
+                type: 'text',
+                value: newChild.name,
+                onChange: (e) => setNewChild({ ...newChild, name: e.target.value }),
+                placeholder: '请输入孩子姓名'
+              })
+            ),
+            React.createElement('div', { className: 'form-group' },
+              React.createElement('label', null, '年级'),
+              React.createElement('input', {
+                type: 'text',
+                value: newChild.grade,
+                onChange: (e) => setNewChild({ ...newChild, grade: e.target.value }),
+                placeholder: '请输入孩子年级'
+              })
+            ),
+            React.createElement('div', { className: 'modal-footer' },
+              React.createElement('button', { className: 'button button-outline', onClick: () => setShowAddChildModal(false) }, '取消'),
+              React.createElement('button', { className: 'button button-primary', onClick: handleAddChild }, '保存')
+            )
+          )
+        );
+      };
+      
+      // 渲染完成作业时的上传模态框
+      const renderCompletionUploadModal = () => {
+        return React.createElement('div', { className: 'modal' },
+          React.createElement('div', { className: 'modal-content' },
+            React.createElement('div', { className: 'modal-header' },
+              React.createElement('h3', null, '上传完成作业的图片/视频'),
+              React.createElement('div', { className: 'modal-close', onClick: handleCancelCompletion }, '×')
+            ),
+            React.createElement('div', { className: 'form-group' },
+              React.createElement('label', null, '上传完成作业的证明（可选）'),
+              React.createElement('div', { style: { display: 'flex', gap: '10px', marginBottom: '10px' } },
+                React.createElement('button', { 
+                  className: 'button button-outline',
+                  onClick: handleCompletionFileUpload
+                }, '从相册选择'),
+                React.createElement('button', { 
+                  className: 'button button-outline',
+                  onClick: handleCompletionOpenCamera
+                }, '拍照')
+              ),
+              completionAttachments && completionAttachments.length > 0 && (
+                React.createElement('div', { className: 'homework-attachments' },
+                  completionAttachments.map(att => (
+                    React.createElement('div', { key: att.id, className: 'attachment-item' },
+                      React.createElement('img', {
+                        src: att.url,
+                        className: 'attachment-thumbnail',
+                        alt: att.name
+                      }),
+                      React.createElement('button', {
+                        className: 'attachment-remove',
+                        onClick: () => handleCompletionRemoveAttachment(att.id)
+                      }, '×')
+                    )
+                  ))
+                )
+              )
+            ),
+            React.createElement('div', { className: 'modal-footer' },
+              React.createElement('button', { className: 'button button-outline', onClick: handleCancelCompletion }, '取消'),
+              React.createElement('button', { className: 'button button-primary', onClick: handleConfirmCompletion }, '确认完成')
+            )
+          )
+        );
+      };
+      
+      // 渲染摄像头模态框
+      const renderCameraModal = () => {
+        return React.createElement('div', { className: 'modal' },
+          React.createElement('div', { className: 'modal-content' },
+            React.createElement('div', { className: 'modal-header' },
+              React.createElement('h3', null, '拍照'),
+              React.createElement('div', { className: 'modal-close', onClick: handleCancelCamera }, '×')
+            ),
+            React.createElement('div', { className: 'camera-container' },
+              capturedImage ? (
+                React.createElement('img', {
+                  src: capturedImage,
+                  className: 'camera-preview',
+                  alt: 'Captured photo'
+                })
+              ) : (
+                React.createElement('video', {
+                  id: 'camera-preview',
+                  className: 'camera-preview',
+                  autoPlay: true,
+                  srcObject: stream
+                })
+              )
+            ),
+            React.createElement('div', { className: 'camera-controls' },
+              capturedImage ? (
+                [
+                  React.createElement('button', {
+                    key: 'retake',
+                    className: 'button button-outline',
+                    onClick: () => setCapturedImage(null)
+                  }, '重拍'),
+                  React.createElement('button', {
+                    key: 'save',
+                    className: 'button button-primary',
+                    onClick: handleSavePhoto
+                  }, '保存')
+                ]
+              ) : (
+                React.createElement('button', {
+                  className: 'button button-primary',
+                  onClick: handleCapturePhoto
+                }, '拍照')
+              )
+            )
+          )
+        );
+      };
+      
+      // 渲染完成作业时的摄像头模态框
+      const renderCompletionCameraModal = () => {
+        return React.createElement('div', { className: 'modal' },
+          React.createElement('div', { className: 'modal-content' },
+            React.createElement('div', { className: 'modal-header' },
+              React.createElement('h3', null, '拍照'),
+              React.createElement('div', { className: 'modal-close', onClick: handleCompletionCancelCamera }, '×')
+            ),
+            React.createElement('div', { className: 'camera-container' },
+              completionCapturedImage ? (
+                React.createElement('img', {
+                  src: completionCapturedImage,
+                  className: 'camera-preview',
+                  alt: 'Captured photo'
+                })
+              ) : (
+                React.createElement('video', {
+                  id: 'completion-camera-preview',
+                  className: 'camera-preview',
+                  autoPlay: true,
+                  srcObject: completionStream
+                })
+              )
+            ),
+            React.createElement('div', { className: 'camera-controls' },
+              completionCapturedImage ? (
+                [
+                  React.createElement('button', {
+                    key: 'retake',
+                    className: 'button button-outline',
+                    onClick: () => setCompletionCapturedImage(null)
+                  }, '重拍'),
+                  React.createElement('button', {
+                    key: 'save',
+                    className: 'button button-primary',
+                    onClick: handleCompletionSavePhoto
+                  }, '保存')
+                ]
+              ) : (
+                React.createElement('button', {
+                  className: 'button button-primary',
+                  onClick: handleCompletionCapturePhoto
+                }, '拍照')
+              )
+            )
+          )
+        );
+      };
+      
+      // 渲染标签页内容
+      const renderTabContent = () => {
+        switch (activeTab) {
+          case 'home':
+            return renderHome();
+          case 'homework':
+            return renderHomework();
+          case 'stats':
+            return renderStats();
+          case 'settings':
+            return renderSettings();
+          default:
+            return renderHome();
+        }
+      };
+      
+      // 初始化图表
+      React.useEffect(() => {
+        if (activeTab === 'stats' && currentChild) {
+          // 完成率饼图
+          const completionCtx = document.getElementById('completionChart');
+          if (completionCtx) {
+            new Chart(completionCtx, {
+              type: 'pie',
+              data: {
+                labels: ['已完成', '未完成'],
+                datasets: [{
+                  data: [completedCount, pendingCount],
+                  backgroundColor: ['#4CAF50', '#FF6B6B'],
+                  borderWidth: 1
+                }]
+              },
+              options: {
+                responsive: true,
+                maintainAspectRatio: false
+              }
+            });
+          }
+          
+          // 科目完成情况柱状图
+          const subjectCtx = document.getElementById('subjectChart');
+          if (subjectCtx) {
+            new Chart(subjectCtx, {
+              type: 'bar',
+              data: {
+                labels: ['语文', '数学', '英语'],
+                datasets: [
+                  {
+                    label: '已完成',
+                    data: [
+                      childHomework.filter(item => item.subject === '语文' && item.status === 'completed').length,
+                      childHomework.filter(item => item.subject === '数学' && item.status === 'completed').length,
+                      childHomework.filter(item => item.subject === '英语' && item.status === 'completed').length
+                    ],
+                    backgroundColor: '#4CAF50'
+                  },
+                  {
+                    label: '未完成',
+                    data: [
+                      childHomework.filter(item => item.subject === '语文' && item.status === 'pending').length,
+                      childHomework.filter(item => item.subject === '数学' && item.status === 'pending').length,
+                      childHomework.filter(item => item.subject === '英语' && item.status === 'pending').length
+                    ],
+                    backgroundColor: '#FF6B6B'
+                  }
+                ]
+              },
+              options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                  y: {
+                    beginAtZero: true
+                  }
+                }
+              }
+            });
+          }
+        }
+      }, [activeTab, childHomework, completedCount, pendingCount, currentChild]);
+      
+      return React.createElement('div', { className: 'container' },
+        renderTabContent(),
+        showAddModal && renderAddModal(),
+        showAddChildModal && renderAddChildModal(),
+        showCameraModal && renderCameraModal(),
+        showCompletionUploadModal && renderCompletionUploadModal(),
+        completionStream && renderCompletionCameraModal(),
+        React.createElement('div', { className: 'tab-bar' },
+          React.createElement('div', {
+            className: `tab-item ${activeTab === 'home' ? 'active' : ''}`,
+            onClick: () => setActiveTab('home')
+          }, '首页'),
+          React.createElement('div', {
+            className: `tab-item ${activeTab === 'homework' ? 'active' : ''}`,
+            onClick: () => setActiveTab('homework')
+          }, '作业'),
+          React.createElement('div', {
+            className: `tab-item ${activeTab === 'stats' ? 'active' : ''}`,
+            onClick: () => setActiveTab('stats')
+          }, '统计'),
+          React.createElement('div', {
+            className: `tab-item ${activeTab === 'settings' ? 'active' : ''}`,
+            onClick: () => setActiveTab('settings')
+          }, '设置')
+        )
+      );
+    }
+    
+    // 渲染应用
+    ReactDOM.render(React.createElement(App), document.getElementById('root'));
+  </script>
+</body>
+</html>
